@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web Terminal VM</title>
+    <style>
+        body {
+            background: black;
+            color: lime;
+            font-family: monospace;
+            margin: 0;
+        }
+        #terminal {
+            padding: 10px;
+            white-space: pre-wrap;
+        }
+        input {
+            width: 100%;
+            background: black;
+            color: lime;
+            border: none;
+            outline: none;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div id="terminal"></div>
+    <input id="input" autofocus />
+
+<script>
+    const term = document.getElementById("terminal");
+    const input = document.getElementById("input");
+
+    const ws = new WebSocket(`ws://${location.host}`);
+
+    ws.onmessage = (event) => {
+        term.textContent += event.data;
+        window.scrollTo(0, document.body.scrollHeight);
+    };
+
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            ws.send(input.value + "\n");
+            input.value = "";
+        }
+    });
+</script>
+</body>
+</html>
